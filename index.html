@@ -61,6 +61,12 @@ svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:start;padding:9px 6px;border-bottom:1px solid var(--bd)}
 th{color:var(--mu);font-weight:500;font-size:13px}
+.bar{background:var(--bd);border-radius:4px;height:8px;margin:4px 0 14px;overflow:hidden}.bar i{display:block;height:100%}
+.cm{margin-top:8px;padding:6px 10px;font-size:14px}
+.cmt{color:var(--mu);font-size:14px;margin-top:6px;border-inline-start:2px solid var(--bd);padding-inline-start:10px}
+.tl{padding:6px 0;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--bd)}.tl.p{opacity:.5}
+.steps{color:var(--mu);font-size:13px;padding-inline-start:20px;margin:8px 0}
+@media print{header button,.tabs,.noprint,#vq,#vt{display:none!important}body{background:#fff;color:#000}.box{border-color:#999}}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
 #toast.s{opacity:1}
 details{margin-top:14px}
@@ -87,19 +93,22 @@ summary{cursor:pointer;color:var(--mu);font-size:13px}
 </div>
 <details><summary>ربط قاعدة بيانات (اختياري)</summary>
 <label class="lb">رابط Firebase Realtime Database</label><input id="f-db" dir="ltr" placeholder="https://xxxx-default-rtdb.firebaseio.com">
-<div class="hint" style="margin-top:6px">بدونه تبقى البيانات على هذا الجهاز فقط. مع الرابط يشترك كل أفراد الكروب بنفس الأسئلة والإجابات.</div></details>
+<div class="hint" style="margin-top:6px">بدونه تبقى البيانات على هذا الجهاز فقط. مع الرابط يشترك كل أفراد الكروب بنفس الأسئلة والإجابات.</div>
+<ol class="steps"><li>افتح console.firebase.google.com وأنشئ مشروعاً جديداً.</li><li>من القائمة اختر Build ثم Realtime Database ثم Create Database.</li><li>اختر Start in test mode ثم Enable.</li><li>انسخ الرابط الظاهر أعلى الصفحة (ينتهي بـ firebaseio.com) والصقه هنا.</li></ol>
+<button class="sm" id="dbt" type="button">اختبار الاتصال</button></details>
 <div class="bar2"><button class="bt" id="enter">دخول</button></div>
 </div>
 </section>
 
 <section id="main" hidden>
-<header><div><h1>صدى</h1><div class="hint" id="meta"></div></div><button class="sm" id="cfgb">الإعدادات</button></header>
+<header><div><h1>صدى</h1><div class="hint"><span id="meta"></span> · <span id="sst"></span></div></div><button class="sm" id="cfgb">الإعدادات</button></header>
 <nav class="tabs" id="nav"></nav>
 
 <div id="vq">
+<section class="box" id="today"></section>
 <section class="box" id="ask" hidden>
 <h2>سؤال جديد</h2>
-<select id="subj"></select>
+<div class="g2"><select id="subj"></select><select id="dur"><option value="0">بدون وقت محدد</option><option value="2">دقيقتان</option><option value="5">5 دقائق</option><option value="10">10 دقائق</option><option value="15">15 دقيقة</option><option value="30">30 دقيقة</option></select></div>
 <textarea id="qt" placeholder="اكتب السؤال، أو سجّله صوتياً وسيُحوَّل إلى نص"></textarea>
 <div id="pv"></div>
 <div class="bar2"><button class="bt o" id="mic"></button><span class="hint" id="ct">المدة القصوى دقيقة واحدة</span><button class="bt" id="pub" style="margin-inline-start:auto">نشر السؤال</button></div>
@@ -153,7 +162,7 @@ const A=(id,m,b)=>fetch(`${cfg.db}/aud/${key()}/${id}.json`,{method:m||'GET',bod
 const wr=(p,v)=>{saveL();if(sync())R(p,v===null?'DELETE':'PUT',v===null?undefined:v)};
 async function pull(){
  if(!sync())return;
- const d=await R('');if(d===undefined)return;
+ const d=await R('');online=d!==undefined;sst();if(d===undefined)return;
  if(d===null){if(Object.keys(D.qs).length||D.pin)R('','PUT',D);return}
  const before=JSON.stringify(D);
  D.tt=d.tt||D.tt;D.qs=d.qs||{};D.pin=d.pin||'';norm();
@@ -242,26 +251,26 @@ function render(){
  $('#subj').innerHTML=S.map(s=>`<option>${esc(s)}</option>`).join('')+'<option>عام</option>';
  if(cs)$('#subj').value=cs;
  $('#ask').hidden=!teacher();
- if(tab==='q')renderQ();if(tab==='t')renderT();if(tab==='r')renderR();
+ sst();if(tab==='q'){renderToday();renderQ()}if(tab==='t')renderT();if(tab==='r')renderR();
 }
 function gradeBadge(g){return g==null?'<span class="hint">بانتظار التقييم</span>':`<span class="bd" style="--c:${CL[g]}">${LV[g]}</span>`}
 function renderQ(){
  const f=$('#fsub').value;
  const L=Object.values(D.qs).filter(x=>f==='كل المواد'||x.s===f).sort((a,b)=>b.d-a.d);
  $('#list').innerHTML=L.length?L.map(x=>{
-  const all=Object.values(x.a).sort((a,b)=>a.d-b.d);
+  const all=Object.values(x.a).sort((a,b)=>a.d-b.d);const open=!x.dl||Date.now()<x.dl;
   const mine=all.find(a=>a.uid===cfg.uid);
   let body='';
   if(teacher()){
    body=all.length?`<div class="as">${all.map(a=>`<div class="it"><div class="mt"><span>${esc(a.au)}</span><span>${ago(a.d)}</span></div>${player(a.id,a.aud)}<div dir="auto">${esc(a.t)}</div>
-   <div class="gr">${LV.map((n,i)=>`<button style="--c:${CL[i]}" class="${a.g===i?'on':''}" data-g="${x.id}:${a.id}:${i}">${n}</button>`).join('')}</div></div>`).join('')}</div>`:'<div class="hint" style="margin-top:8px">لم تصل إجابات بعد.</div>';
+   <div class="gr">${LV.map((n,i)=>`<button style="--c:${CL[i]}" class="${a.g===i?'on':''}" data-g="${x.id}:${a.id}:${i}">${n}</button>`).join('')}</div><input class="cm" data-cm="${x.id}:${a.id}" value="${esc(a.c||'')}" placeholder="ملاحظة للطالب (اختياري)"></div>`).join('')}</div>`:'<div class="hint" style="margin-top:8px">لم تصل إجابات بعد.</div>';
   }else if(mine){
-   body=`<div class="as"><div class="it"><div class="mt"><span>إجابتك</span><span>${ago(mine.d)}</span></div>${player(mine.id,mine.aud)}<div dir="auto">${esc(mine.t)}</div><div style="margin-top:6px">${gradeBadge(mine.g)}</div></div></div>`;
+   body=`<div class="as"><div class="it"><div class="mt"><span>إجابتك</span><span>${ago(mine.d)}</span></div>${player(mine.id,mine.aud)}<div dir="auto">${esc(mine.t)}</div><div style="margin-top:6px">${gradeBadge(mine.g)}</div>${mine.c?`<div class="cmt" dir="auto">${esc(mine.c)}</div>`:''}</div></div>`;
   }else{
-   body=`<div class="rp"><input id="i${x.id}" placeholder="اكتب إجابتك"><button class="bt o" data-m="${x.id}" aria-label="تسجيل إجابة">${I.mic}</button><button class="bt" data-s="${x.id}">${I.send}<span>إرسال</span></button></div>`;
+   body=open?`<div class="rp"><input id="i${x.id}" placeholder="اكتب إجابتك"><button class="bt o" data-m="${x.id}" aria-label="تسجيل إجابة">${I.mic}</button><button class="bt" data-s="${x.id}">${I.send}<span>إرسال</span></button></div>`:'<div class="hint" style="margin-top:8px">انتهى وقت الإجابة على هذا السؤال.</div>';
   }
   const pend=all.filter(a=>a.g==null).length;
-  return `<article class="q"><div class="mt"><span>${esc(x.s)}</span><span>${ago(x.d)}</span>${teacher()?`<span>${all.length} إجابة · ${pend} بحاجة لتقييم</span>`:''}</div>
+  return `<article class="q"><div class="mt"><span>${esc(x.s)}</span><span>${ago(x.d)}</span>${teacher()?`<span>${all.length} إجابة · ${pend} بحاجة لتقييم</span>`:''}${x.dl?`<span>${open?'ينتهي بعد <b data-cd="'+x.dl+'"></b>':'أُغلق'}</span>`:''}${teacher()&&x.dl&&open?`<button class="sm" data-end="${x.id}">إنهاء الآن</button>`:''}</div>
   <h3 dir="auto">${esc(x.t)}</h3>${player(x.id,x.aud)}${teacher()?`<button class="sm d" data-dq="${x.id}">حذف السؤال</button>`:''}${body}</article>`}).join(''):'<div class="em">لا توجد أسئلة بعد.</div>';
 }
 function renderT(){
@@ -277,11 +286,22 @@ function renderT(){
  $('#vt').innerHTML=h+(body||'<div class="em">لم يُدخَل جدول بعد.'+(teacher()?' اضغط «تعديل الجدول» للبدء.':'')+'</div>');
 }
 function renderR(){
- const P={};
- Object.values(D.qs).forEach(q=>Object.values(q.a).forEach(a=>{const p=P[a.uid]=P[a.uid]||{n:a.au,c:0,s:0,gc:0};p.c++;if(a.g!=null){p.s+=SC[a.g];p.gc++}}));
+ const P={},SB={},DS=[0,0,0,0,0,0];
+ Object.values(D.qs).forEach(q=>Object.values(q.a).forEach(a=>{const p=P[a.uid]=P[a.uid]||{n:a.au,c:0,s:0,gc:0};p.c++;if(a.g!=null){p.s+=SC[a.g];p.gc++;DS[a.g]++;const b=SB[q.s]=SB[q.s]||{s:0,n:0};b.s+=SC[a.g];b.n++}}));
  let rows=Object.entries(P).map(([u,p])=>({u,...p})).sort((a,b)=>(b.gc?b.s/b.gc:-1)-(a.gc?a.s/a.gc:-1));
  if(!teacher())rows=rows.filter(r=>r.u===cfg.uid);
- $('#vr').innerHTML=rows.length?`<div class="box"><table><tr><th>الطالب</th><th>الإجابات</th><th>المقيَّمة</th><th>المعدل</th></tr>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td>${r.c}</td><td>${r.gc}</td><td>${r.gc?`<span class="bd" style="--c:${CL[lv(r.s,r.gc)]}">${LV[lv(r.s,r.gc)]}</span>`:'—'}</td></tr>`).join('')}</table></div>`:'<div class="em">لا توجد إجابات بعد.</div>';
+ let h='';
+ if(teacher()){
+  h+='<div class="bar2 noprint"><button class="bt o" id="xp">تصدير Excel</button><button class="bt o" id="pr">طباعة / PDF</button></div>';
+  const sb=Object.entries(SB);
+  if(sb.length){
+   h+=`<div class="box"><h2>أداء الصف حسب المادة</h2>${sb.map(([s,b])=>{const a=b.s/b.n,l=lv(b.s,b.n);return `<div dir="auto">${esc(s)} <span class="hint">· ${LV[l]} (${Math.round(a)}%) · ${b.n} إجابة مقيَّمة</span></div><div class="bar"><i style="width:${a}%;background:${CL[l]}"></i></div>`}).join('')}</div>`;
+   const mx=Math.max(...DS,1);
+   h+=`<div class="box"><h2>توزيع التقييمات</h2>${LV.map((n,i)=>`<div>${n} <span class="hint">· ${DS[i]}</span></div><div class="bar"><i style="width:${DS[i]/mx*100}%;background:${CL[i]}"></i></div>`).join('')}</div>`;
+  }
+ }
+ h+=rows.length?`<div class="box"><table><tr><th>الطالب</th><th>الإجابات</th><th>المقيَّمة</th><th>المعدل</th></tr>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td>${r.c}</td><td>${r.gc}</td><td>${r.gc?`<span class="bd" style="--c:${CL[lv(r.s,r.gc)]}">${LV[lv(r.s,r.gc)]}</span>`:'—'}</td></tr>`).join('')}</table></div>`:'<div class="em">لا توجد إجابات بعد.</div>';
+ $('#vr').innerHTML=h;
 }
 
 /* ---------- الأحداث ---------- */
@@ -298,7 +318,7 @@ $('#mic').onclick=async()=>{
 $('#pub').onclick=async()=>{
  const t=$('#qt').value.trim();
  if(!t&&!draft)return toast('اكتب السؤال أو سجّله أولاً');
- const id=uid(),o={id,s:$('#subj').value||'عام',t:t||'سؤال صوتي',d:Date.now(),a:{}};
+ const id=uid(),o={id,s:$('#subj').value||'عام',t:t||'سؤال صوتي',d:Date.now(),a:{}};const m=+$('#dur').value;if(m)o.dl=Date.now()+m*6e4;
  if(draft){await saveAud(id,draft);o.aud=1}
  D.qs[id]=o;wr('qs/'+id,o);
  draft=null;delete urls.draft;$('#qt').value='';$('#pv').innerHTML='';$('#mic').innerHTML=I.mic+'<span>تسجيل صوتي</span>';$('#ct').textContent='المدة القصوى دقيقة واحدة';
@@ -306,6 +326,8 @@ $('#pub').onclick=async()=>{
 };
 $('#fsub').onchange=render;
 document.addEventListener('change',e=>{
+ const c=e.target.dataset&&e.target.dataset.cm;
+ if(c){const[q,a]=c.split(':'),o=D.qs[q].a[a],v=e.target.value.trim();if(v)o.c=v;else delete o.c;wr(`qs/${q}/a/${a}/c`,v||null);return}
  const k=e.target.dataset&&e.target.dataset.e;if(!k)return;
  const[d,i,f]=k.split(':');D.tt.days[d][i][f]=e.target.value;wr('tt',D.tt);
 });
@@ -313,6 +335,9 @@ document.addEventListener('click',async e=>{
  const g=a=>e.target.closest('['+a+']')?.getAttribute(a);let v;
  if(v=g('data-t')){tab=v;render();return}
  if(e.target.closest('#edt')){edit=!edit;render();return}
+ if(e.target.closest('#xp')){exportCSV();return}
+ if(e.target.closest('#pr')){window.print();return}
+ if(v=g('data-end')){const o=D.qs[v];o.dl=Date.now();wr(`qs/${v}/dl`,o.dl);render();return}
  if(v=g('data-al')){D.tt.days[v].push({time:'',sub:'',type:'',lec:'',room:''});wr('tt',D.tt);renderT();return}
  if(v=g('data-dl')){const[d,i]=v.split(':');D.tt.days[d].splice(i,1);wr('tt',D.tt);render();return}
  if(v=g('data-p')){toggle(v,e.target.closest('button'));return}
@@ -326,11 +351,39 @@ document.addEventListener('click',async e=>{
  if(v=g('data-s')){
   const t=$('#i'+v).value.trim();if(!t&&!ans[v])return toast('اكتب إجابتك أو سجّلها');
   const q=D.qs[v];if(Object.values(q.a).some(a=>a.uid===cfg.uid))return;
+  if(q.dl&&Date.now()>q.dl){render();return toast('انتهى وقت الإجابة')}
   const id=uid(),o={id,uid:cfg.uid,au:cfg.name,t:t||'إجابة صوتية',d:Date.now()};
   if(ans[v]){await saveAud(id,ans[v]);o.aud=1;delete ans[v]}
   q.a[id]=o;wr(`qs/${v}/a/${id}`,o);render();toast('تم إرسال إجابتك')}
 });
-if(cfg.in){showSetup()}else showSetup();
+let online=true;
+const sst=()=>{const e=$('#sst');if(e)e.textContent=sync()?(online?'● متصل':'● غير متصل'):'محلي على هذا الجهاز'};
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function renderToday(){
+ const n=new Date(),day=WD[n.getDay()],L=D.tt.days[day]||[],cur=n.getHours()*60+n.getMinutes();
+ const P=t=>{const m=String(t).match(/(\d{1,2}):(\d{2})\s*[–\-]\s*(\d{1,2}):(\d{2})/);if(!m)return null;const f=(h,mi)=>{h=+h;if(h<7)h+=12;return h*60+ +mi};return[f(m[1],m[2]),f(m[3],m[4])]};
+ const X=L.map(x=>({x,t:P(x.time)})).sort((a,b)=>(a.t?a.t[0]:0)-(b.t?b.t[0]:0));
+ let h=`<h2 style="margin-bottom:8px">محاضرات اليوم · ${day}</h2>`;
+ if(!X.length)h+='<div class="hint">لا توجد محاضرات اليوم.</div>';
+ else{
+  const live=X.find(o=>o.t&&cur>=o.t[0]&&cur<o.t[1]),nx=X.find(o=>o.t&&o.t[0]>cur);
+  if(live)h+=`<div style="margin-bottom:8px">جارية الآن: <b dir="auto">${esc(live.x.sub)}</b> · ${esc(live.x.room)}</div>`;
+  else if(nx){const d=nx.t[0]-cur;h+=`<div style="margin-bottom:8px">المحاضرة القادمة: <b dir="auto">${esc(nx.x.sub)}</b> بعد ${d>=60?Math.floor(d/60)+' ساعة و '+d%60+' دقيقة':d+' دقيقة'}</div>`}
+  else h+='<div class="hint" style="margin-bottom:8px">انتهت محاضرات اليوم.</div>';
+  h+=X.map(o=>`<div class="tl ${o.t&&cur>=o.t[1]?'p':''}"><span dir="auto"><b>${esc(o.x.sub)}</b>${o.x.type?' ('+o.x.type+')':''}</span><span class="hint" dir="auto">${esc(o.x.room)} · <span dir="ltr">${esc(o.x.time)}</span></span></div>`).join('');
+ }
+ $('#today').innerHTML=h;
+}
+function exportCSV(){
+ const T=[['الطالب','المادة','السؤال','الإجابة','التقييم','ملاحظة المدرّس']];
+ Object.values(D.qs).sort((a,b)=>a.d-b.d).forEach(q=>Object.values(q.a).forEach(a=>T.push([a.au,q.s,q.t,a.t,a.g==null?'':LV[a.g],a.c||''])));
+ const csv='\ufeff'+T.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='نتائج-'+(cfg.group||'sada')+'.csv';a.click();
+}
+$('#dbt').onclick=async()=>{const u=$('#f-db').value.trim().replace(/\/+$/,'');if(!u)return toast('الصق الرابط أولاً');try{const r=await fetch(u+'/.json?shallow=true');toast(r.ok?'الاتصال ناجح':'فشل الاتصال، راجع الرابط وقواعد القراءة والكتابة')}catch(e){toast('فشل الاتصال، راجع الرابط')}};
+setInterval(()=>{let ex=false;document.querySelectorAll('[data-cd]').forEach(el=>{const r=el.dataset.cd-Date.now();if(r<=0){ex=true;el.textContent='0:00'}else el.textContent=fmt(r/1000)});if(ex&&!stopFn&&!document.activeElement.matches('input,textarea,select'))render()},1000);
+setInterval(()=>{if(!$('#main').hidden&&tab==='q')renderToday()},30000);
+showSetup();
 </script>
 </body>
 </html>
