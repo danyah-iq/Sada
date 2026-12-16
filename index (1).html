@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صدى – منصة الأسئلة الصوتية للطلبة</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f5f1;--sf:#fff;--tx:#17201c;--mu:#6b726d;--ac:#1f5c4a;--act:#fff;--bd:#dcdad2;--rd:#b3261e}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101412;--sf:#171c19;--tx:#e8ece9;--mu:#8e9892;--ac:#5fb597;--act:#0c1411;--bd:#2a322d;--rd:#f2857d}}
+:root[data-theme="dark"]{--bg:#101412;--sf:#171c19;--tx:#e8ece9;--mu:#8e9892;--ac:#5fb597;--act:#0c1411;--bd:#2a322d;--rd:#f2857d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.75 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+.w{max-width:720px;margin:auto;padding:0 16px 48px}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:22px 0 16px;border-bottom:1px solid var(--bd)}
+h1{margin:0;font-size:24px;font-weight:600;letter-spacing:0}
+header span{color:var(--mu);font-size:13px}
+.box{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:16px;margin:20px 0}
+.lb{font-size:13px;font-weight:500;color:var(--mu);margin-bottom:6px;display:block}
+select,input,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:9px 12px;outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--ac)}
+textarea{min-height:76px;resize:vertical;margin-top:10px}
+.bt{font:inherit;font-weight:500;cursor:pointer;border:1px solid var(--ac);background:var(--ac);color:var(--act);border-radius:8px;padding:8px 18px;display:inline-flex;align-items:center;gap:8px}
+.bt.o{background:transparent;color:var(--ac)}
+.bt.rc.on{background:var(--rd);border-color:var(--rd);color:#fff}
+svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar2{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.hint{color:var(--mu);font-size:13px}
+.tools{display:flex;gap:12px;align-items:center;margin:24px 0 4px}
+.tools input{flex:1}
+.tabs{display:flex;gap:18px;overflow-x:auto;border-bottom:1px solid var(--bd)}
+.tabs button{font:inherit;background:none;border:0;border-bottom:2px solid transparent;color:var(--mu);padding:8px 0;cursor:pointer;white-space:nowrap}
+.tabs button.a{color:var(--tx);border-color:var(--ac);font-weight:500}
+.q{padding:20px 0;border-bottom:1px solid var(--bd)}
+.mt{color:var(--mu);font-size:13px;display:flex;gap:10px;flex-wrap:wrap}
+.q h3{font-size:17px;font-weight:600;margin:6px 0 10px;line-height:1.6}
+.pl{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;margin:8px 0}
+.pl button{width:30px;height:30px;border-radius:50%;border:0;background:var(--ac);color:var(--act);display:grid;place-items:center;cursor:pointer;padding:0}
+.pl .tr{flex:1;height:4px;border-radius:2px;background:var(--bd);overflow:hidden}
+.pl .tr i{display:block;height:100%;width:0;background:var(--ac)}
+.pl small{color:var(--mu);font-variant-numeric:tabular-nums;min-width:34px;text-align:end}
+.vt{background:none;border:1px solid var(--bd);color:var(--mu);border-radius:6px;padding:2px 10px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.vt:hover{color:var(--ac);border-color:var(--ac)}
+.as{margin:14px 0 0;padding-inline-start:16px;border-inline-start:2px solid var(--bd)}
+.as .it{margin-bottom:14px}
+.rp{display:flex;gap:8px;margin-top:12px}
+.rp .bt{padding:8px 12px}
+.em{padding:40px 0;text-align:center;color:var(--mu)}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.s{opacity:1}
+</style>
+</head>
+<body>
+<div class="w">
+<header><h1>صدى</h1><span>أسئلة وأجوبة صوتية للطلبة</span></header>
+
+<section class="box">
+<label class="lb" for="subj">المادة</label>
+<select id="subj"></select>
+<textarea id="qt" placeholder="اكتب سؤالك هنا، أو سجّله صوتياً وسيُحوَّل إلى نص تلقائياً"></textarea>
+<div id="pv"></div>
+<div class="bar2">
+<button class="bt o rc" id="mic"></button>
+<span class="hint" id="ct">المدة القصوى دقيقة واحدة</span>
+<button class="bt" id="pub" style="margin-inline-start:auto">نشر السؤال</button>
+</div>
+</section>
+
+<div class="tools"><input id="search" placeholder="بحث في الأسئلة"></div>
+<nav class="tabs" id="tabs"></nav>
+<div id="list"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+const I={mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+stop:'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+play:'<svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M8 5v14l11-7z"/></svg>',
+pause:'<svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>',
+up:'<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+send:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" transform="scale(-1 1) translate(-24 0)"/></svg>'};
+const SUBJ=['الكل','برمجة','رياضيات','فيزياء','اللغة العربية','اللغة الإنكليزية','الشريعة','أخرى'];
+let qs=[],filter='الكل',q='',draft=null,stopFn=null,ans={},au={};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.className='s';setTimeout(()=>t.className='',2600)};
+const seed=[{id:1,s:'برمجة',t:'ما الفرق بين المصفوفة والقائمة المرتبطة، ومتى يُفضَّل استخدام كل منهما؟',url:null,v:4,d:Date.now()-36e5,a:[{t:'المصفوفة تتيح الوصول السريع عبر الفهرس، أما القائمة المرتبطة فهي أنسب عند كثرة الإضافة والحذف في المنتصف.',url:null,v:2}]},
+{id:2,s:'رياضيات',t:'كيف أحسب نهاية دالة تعطي الصيغة صفر على صفر؟',url:null,v:2,d:Date.now()-72e5,a:[]}];
+try{const r=localStorage.getItem('sada2');qs=r?JSON.parse(r):seed}catch(e){qs=seed}
+const save=()=>{try{localStorage.setItem('sada2',JSON.stringify(qs.map(x=>({...x,url:null,a:x.a.map(y=>({...y,url:null}))}))))}catch(e){}};
+const ago=d=>{const m=Math.floor((Date.now()-d)/6e4);return m<1?'الآن':m<60?'قبل '+m+' دقيقة':m<1440?'قبل '+Math.floor(m/60)+' ساعة':'قبل '+Math.floor(m/1440)+' يوم'};
+const fmt=s=>{s=Math.floor(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+async function rec(onTick,onDone){
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('الميكروفون غير متاح، يمكنك الكتابة بدلاً من التسجيل');return null}
+ const mr=new MediaRecorder(stream),ch=[];let text='';
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let sr;
+ if(SR){sr=new SR();sr.lang='ar-IQ';sr.continuous=true;sr.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)text+=e.results[i][0].transcript+' '};sr.onerror=()=>{};try{sr.start()}catch(e){}}
+ mr.ondataavailable=e=>ch.push(e.data);
+ const t0=Date.now();
+ const tk=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);onTick(s);if(s>=60)stop()},300);
+ function stop(){if(mr.state!=='inactive')mr.stop()}
+ mr.onstop=()=>{clearInterval(tk);stream.getTracks().forEach(t=>t.stop());try{sr&&sr.stop()}catch(e){}
+  setTimeout(()=>onDone({url:URL.createObjectURL(new Blob(ch,{type:mr.mimeType})),text:text.trim()}),500)};
+ mr.start();return stop;
+}
+const player=u=>`<div class="pl" data-u="${u}"><button data-p="${u}" aria-label="تشغيل">${I.play}</button><div class="tr"><i></i></div><small>0:00</small></div>`;
+function toggle(u,btn){
+ const box=btn.closest('.pl');
+ if(!au[u]){const a=new Audio(u);au[u]=a;
+  a.ontimeupdate=()=>{document.querySelectorAll('.pl').forEach(p=>{if(p.dataset.u===u){p.querySelector('i').style.width=(a.currentTime/(a.duration||1)*100)+'%';p.querySelector('small').textContent=fmt(a.currentTime)}})};
+  a.onended=()=>document.querySelectorAll('.pl').forEach(p=>{if(p.dataset.u===u)p.querySelector('button').innerHTML=I.play})}
+ const a=au[u];
+ Object.keys(au).forEach(k=>{if(k!==u)au[k].pause()});
+ if(a.paused){a.play();btn.innerHTML=I.pause}else{a.pause();btn.innerHTML=I.play}
+}
+
+$('#subj').innerHTML=SUBJ.slice(1).map(s=>`<option>${s}</option>`).join('');
+$('#mic').innerHTML=I.mic+'<span>تسجيل صوتي</span>';
+$('#mic').onclick=async()=>{
+ const b=$('#mic');
+ if(stopFn){stopFn();stopFn=null;return}
+ stopFn=await rec(s=>{$('#ct').textContent='جارٍ التسجيل '+fmt(s)},d=>{
+  b.classList.remove('on');b.innerHTML=I.mic+'<span>إعادة التسجيل</span>';draft=d.url;$('#pv').innerHTML=player(d.url);
+  if(d.text)$('#qt').value=d.text;$('#ct').textContent=d.text?'تم تحويل التسجيل إلى نص، يمكنك تعديله':'تم الحفظ. أضف نصاً إن لم يظهر تلقائياً'});
+ if(stopFn){b.classList.add('on');b.innerHTML=I.stop+'<span>إيقاف</span>'}
+};
+$('#pub').onclick=()=>{
+ const t=$('#qt').value.trim();
+ if(!t&&!draft)return toast('اكتب سؤالك أو سجّله أولاً');
+ qs.unshift({id:Date.now(),s:$('#subj').value,t:t||'سؤال صوتي',url:draft,v:0,d:Date.now(),a:[]});
+ draft=null;$('#qt').value='';$('#pv').innerHTML='';$('#mic').innerHTML=I.mic+'<span>تسجيل صوتي</span>';$('#ct').textContent='المدة القصوى دقيقة واحدة';
+ save();render();toast('تم نشر السؤال');
+};
+$('#search').oninput=e=>{q=e.target.value.trim();render()};
+
+function render(){
+ $('#tabs').innerHTML=SUBJ.map(s=>`<button class="${s===filter?'a':''}" data-f="${s}">${s}</button>`).join('');
+ const L=qs.filter(x=>(filter==='الكل'||x.s===filter)&&(!q||x.t.includes(q)||x.a.some(y=>y.t.includes(q))));
+ $('#list').innerHTML=L.length?L.map(x=>`<article class="q">
+  <div class="mt"><span>${esc(x.s)}</span><span>${ago(x.d)}</span><span>${x.a.length} إجابة</span></div>
+  <h3>${esc(x.t)}</h3>
+  ${x.url?player(x.url):''}
+  <button class="vt" data-v="${x.id}">${I.up}<span>${x.v}</span></button>
+  ${x.a.length?`<div class="as">${x.a.map((y,i)=>`<div class="it">${y.url?player(y.url):''}<div>${esc(y.t)}</div><button class="vt" data-va="${x.id}:${i}" style="margin-top:6px">${I.up}<span>${y.v}</span></button></div>`).join('')}</div>`:''}
+  <div class="rp"><input id="i${x.id}" placeholder="اكتب إجابتك"><button class="bt o" data-m="${x.id}" aria-label="تسجيل إجابة">${I.mic}</button><button class="bt" data-s="${x.id}">${I.send}<span>إرسال</span></button></div>
+ </article>`).join(''):'<div class="em">لا توجد أسئلة في هذا القسم بعد.</div>';
+}
+document.addEventListener('click',async e=>{
+ const g=a=>e.target.closest('['+a+']')?.getAttribute(a);let v;
+ if(v=g('data-f')){filter=v;render();return}
+ if(v=g('data-p')){toggle(v,e.target.closest('button'));return}
+ if(v=g('data-v')){qs.find(z=>z.id==v).v++;save();render();return}
+ if(v=g('data-va')){const[i,j]=v.split(':');qs.find(z=>z.id==i).a[j].v++;save();render();return}
+ if(v=g('data-m')){
+  const b=e.target.closest('button');
+  if(stopFn){stopFn();stopFn=null;return}
+  stopFn=await rec(s=>{b.innerHTML=I.stop+'<span>'+fmt(s)+'</span>'},d=>{b.innerHTML=I.mic;ans[v]=d.url;const inp=$('#i'+v);if(d.text)inp.value=d.text;toast('تم التسجيل. اضغط إرسال لإضافة الإجابة')});
+  if(stopFn)b.innerHTML=I.stop+'<span>0:00</span>';return}
+ if(v=g('data-s')){
+  const t=$('#i'+v).value.trim();if(!t&&!ans[v])return toast('اكتب إجابتك أو سجّلها');
+  qs.find(z=>z.id==v).a.push({t:t||'إجابة صوتية',url:ans[v]||null,v:0});delete ans[v];save();render()}
+});
+render();
+</script>
+</body>
+</html>
