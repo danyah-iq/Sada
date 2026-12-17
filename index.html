@@ -81,6 +81,7 @@ summary{cursor:pointer;color:var(--mu);font-size:13px}
 <header><h1>صدى</h1></header>
 <div class="box"><h2 id="at"></h2>
 <div id="an"><label class="lb">الاسم الكامل</label><input id="a-name" maxlength="30"></div>
+<div id="ar"><label class="lb">نوع الحساب</label><select id="a-role"><option value="student">طالب</option><option value="teacher">مدرّس (يحتاج موافقة المسؤول)</option></select></div>
 <label class="lb">اسم المستخدم</label><input id="a-user" dir="ltr" autocapitalize="none" autocomplete="username">
 <label class="lb">كلمة المرور</label><input id="a-pass" type="password" autocomplete="current-password">
 <div class="bar2"><button class="bt" id="ab"></button><button class="sm" id="al" type="button"></button></div></div>
@@ -102,6 +103,7 @@ summary{cursor:pointer;color:var(--mu);font-size:13px}
 
 <section id="adm" hidden>
 <header><h1>الإدارة</h1><button class="sm" id="admback">رجوع</button></header>
+<div class="box" id="pbox" hidden><h2>طلبات بانتظار الموافقة</h2><div id="pl"></div></div>
 <div class="box"><h2>المستخدمون</h2><div id="ul"></div></div>
 <div class="box"><h2>إضافة حساب</h2>
 <div class="g2"><div><label class="lb">الاسم الكامل</label><input id="n-name"></div><div><label class="lb">اسم المستخدم</label><input id="n-user" dir="ltr" autocapitalize="none"></div></div>
@@ -239,9 +241,10 @@ async function showAuth(){
 }
 function authUI(){
  const l=amode==='login',f=amode==='first';
- $('#at').textContent=f?'إنشاء حساب المسؤول':l?'تسجيل الدخول':'إنشاء حساب طالب';
+ $('#at').textContent=f?'إنشاء حساب المسؤول':l?'تسجيل الدخول':'إنشاء حساب';
+ $('#ar').hidden=amode!=='reg';
  $('#an').hidden=l;$('#ab').textContent=l?'دخول':'إنشاء الحساب';
- $('#al').hidden=f;$('#al').textContent=l?'إنشاء حساب طالب':'لدي حساب';
+ $('#al').hidden=f;$('#al').textContent=l?'إنشاء حساب جديد':'لدي حساب';
 }
 $('#al').onclick=()=>{amode=amode==='login'?'reg':'login';authUI()};
 $('#ab').onclick=async()=>{
@@ -251,10 +254,13 @@ $('#ab').onclick=async()=>{
  await loadU();
  if(amode==='login'){
   const a=U[u];if(!a||a.p!==await sha(pw+':'+u))return toast('اسم المستخدم أو كلمة المرور غير صحيحة');
+  if(a.st==='pending')return toast('حسابك بانتظار موافقة المسؤول');
   return login(a)}
  if(!n)return toast('اكتب اسمك الكامل');
  if(U[u])return toast('اسم المستخدم مستخدم مسبقاً');
- const a={u,n,p:await sha(pw+':'+u),r:amode==='first'?'admin':'student'};putU(a);login(a);
+ const a={u,n,p:await sha(pw+':'+u),r:amode==='first'?'admin':$('#a-role').value};
+ if(a.r==='teacher'){a.st='pending';putU(a);amode='login';authUI();$('#a-pass').value='';return toast('تم إرسال طلبك، يمكنك الدخول بعد موافقة المسؤول')}
+ putU(a);login(a);
 };
 function login(a){ME={u:a.u,n:a.n,r:a.r};try{localStorage.setItem('sada5me',JSON.stringify(ME))}catch(e){}$('#a-pass').value='';applyMe();showSetup()}
 function logout(){clearInterval(timer);ME=null;try{localStorage.removeItem('sada5me')}catch(e){}$('#a-pass').value='';showAuth()}
@@ -263,9 +269,10 @@ $('#outb').onclick=logout;$('#outb2').onclick=logout;
 /* ---------- الكروب ---------- */
 async function showSetup(){
  clearInterval(timer);scr('setup');
- await loadU();const a=U[ME.u];if(!a){logout();return}
+ await loadU();const a=U[ME.u];if(!a||a.st==='pending'){logout();return}
+ const pn=Object.values(U).filter(x=>x.st==='pending').length;
  ME={u:a.u,n:a.n,r:a.r};applyMe();
- $('#who').textContent=ME.n+' · '+RL[ME.r];$('#admb').hidden=ME.r!=='admin';
+ $('#who').textContent=ME.n+' · '+RL[ME.r];$('#admb').hidden=ME.r!=='admin';$('#admb').textContent='لوحة الإدارة'+(pn?' ('+pn+' طلب)':'');
  $('#f-dept').value=cfg.dept;$('#f-stage').value=cfg.stage;$('#f-shift').value=cfg.shift;$('#f-group').value=cfg.group;
 }
 $('#cfgb').onclick=showSetup;
@@ -295,7 +302,10 @@ async function showAdm(){
  renderAdm();
 }
 function renderAdm(){
- $('#ul').innerHTML=`<table><tr><th>الاسم</th><th>المستخدم</th><th>الدور</th><th></th></tr>${Object.values(U).map(a=>`<tr><td>${esc(a.n)}</td><td dir="ltr">${esc(a.u)}</td><td><select data-ur="${a.u}" ${a.u===ME.u?'disabled':''}>${Object.keys(RL).map(r=>`<option value="${r}" ${a.r===r?'selected':''}>${RL[r]}</option>`).join('')}</select></td><td style="white-space:nowrap"><button class="sm" data-rp="${a.u}">كلمة مرور جديدة</button>${a.u===ME.u?'':` <button class="sm d" data-du="${a.u}">حذف</button>`}</td></tr>`).join('')}</table>`;
+ const pd=Object.values(U).filter(a=>a.st==='pending');
+ $('#pbox').hidden=!pd.length;
+ $('#pl').innerHTML=pd.map(a=>`<div class="tl"><span dir="auto"><b>${esc(a.n)}</b> <span class="hint" dir="ltr">${esc(a.u)}</span> · طلب حساب مدرّس</span><span style="white-space:nowrap"><button class="bt" style="padding:3px 14px" data-ok="${a.u}">قبول</button> <button class="sm d" data-no="${a.u}">رفض</button></span></div>`).join('');
+ $('#ul').innerHTML=`<table><tr><th>الاسم</th><th>المستخدم</th><th>الدور</th><th></th></tr>${Object.values(U).filter(a=>a.st!=='pending').map(a=>`<tr><td>${esc(a.n)}</td><td dir="ltr">${esc(a.u)}</td><td><select data-ur="${a.u}" ${a.u===ME.u?'disabled':''}>${Object.keys(RL).map(r=>`<option value="${r}" ${a.r===r?'selected':''}>${RL[r]}</option>`).join('')}</select></td><td style="white-space:nowrap"><button class="sm" data-rp="${a.u}">كلمة مرور جديدة</button>${a.u===ME.u?'':` <button class="sm d" data-du="${a.u}">حذف</button>`}</td></tr>`).join('')}</table>`;
  const g=Object.entries(G);
  $('#gl').innerHTML=g.length?g.map(([k,o])=>`<div class="tl"><span dir="auto">${esc(o.dept)} · ${esc(o.stage)} · ${esc(o.shift)}${o.group?' · كروب '+esc(o.group):''}</span><button class="sm d" data-dg="${k}">حذف البيانات</button></div>`).join(''):'<div class="hint">لا توجد كروبات بعد.</div>';
 }
@@ -406,6 +416,8 @@ document.addEventListener('click',async e=>{
  const g=a=>e.target.closest('['+a+']')?.getAttribute(a);let v;
  if(v=g('data-t')){tab=v;render();return}
  if(e.target.closest('#edt')){edit=!edit;render();return}
+ if(v=g('data-ok')){delete U[v].st;putU(U[v]);renderAdm();toast('تم قبول المدرّس');return}
+ if(v=g('data-no')){if(!confirm('رفض الطلب وحذف الحساب؟'))return;delU(v);renderAdm();return}
  if(v=g('data-rp')){const pw=prompt('كلمة المرور الجديدة (4 أحرف على الأقل)');if(pw&&pw.length>=4){U[v].p=await sha(pw+':'+v);putU(U[v]);toast('تم تغيير كلمة المرور')}return}
  if(v=g('data-du')){if(!confirm('حذف الحساب؟'))return;delU(v);renderAdm();return}
  if(v=g('data-dg')){if(!confirm('حذف كل بيانات هذا الكروب؟'))return;try{localStorage.removeItem('sada4d:'+v)}catch(e){}delete G[v];saveG();if(sync())['g/'+v,'aud/'+v,'groups/'+v].forEach(x=>fetch(`${cfg.db}/${x}.json`,{method:'DELETE'}).catch(()=>{}));renderAdm();return}
