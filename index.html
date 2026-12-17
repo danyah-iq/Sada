@@ -86,10 +86,13 @@ summary{cursor:pointer;color:var(--mu);font-size:13px}
 <section id="auth" hidden>
 <header><h1>صدى</h1></header>
 <div class="box"><h2 id="at"></h2>
-<div id="ar"><label class="lb">التسجيل كـ</label><select id="a-role" onchange="document.getElementById('arh').hidden=this.value!=='teacher'"><option value="student">طالب</option><option value="teacher">مدرّس (يحتاج موافقة المسؤول)</option></select></div>
+<div id="ar"><label class="lb">التسجيل كـ</label><select id="a-role" onchange="roleUI()"><option value="student">طالب</option><option value="teacher">مدرّس (يحتاج موافقة المسؤول)</option></select></div>
 <div class="hint" id="arh" hidden style="margin-top:6px">سيصل طلبك إلى المسؤول، وتدخل بعد الموافقة عليه.</div>
 <div id="an"><label class="lb">الاسم الكامل</label><input id="a-name" maxlength="30"></div>
 
+<div id="ag" hidden><label class="lb">القسم</label><input id="r-dept" list="dl">
+<div class="g2"><div><label class="lb">المرحلة</label><select id="r-stage"><option>الأولى</option><option>الثانية</option><option>الثالثة</option><option>الرابعة</option><option>الخامسة</option></select></div><div><label class="lb">الدراسة</label><select id="r-shift"><option>صباحي</option><option>مسائي</option></select></div></div>
+<label class="lb">اسم الكروب</label><input id="r-group" placeholder="مثال: A"></div>
 <label class="lb">اسم المستخدم</label><input id="a-user" dir="ltr" autocapitalize="none" autocomplete="username">
 <label class="lb">كلمة المرور</label><input id="a-pass" type="password" autocomplete="current-password">
 <div class="bar2"><button class="bt" id="ab"></button><button class="sm" id="al" type="button"></button></div></div>
@@ -98,26 +101,34 @@ summary{cursor:pointer;color:var(--mu);font-size:13px}
 <section id="setup" hidden>
 <header><h1>صدى</h1><div><span class="hint" id="who"></span> <button class="sm" id="outb2">خروج</button></div></header>
 <div class="box">
-<h2>اختيار الكروب</h2>
-<label class="lb">القسم</label><input id="f-dept">
+<h2 id="sth">اختيار الكروب</h2>
+<div class="hint" id="sthint" hidden style="margin-bottom:8px"></div>
+<label class="lb">القسم</label><input id="f-dept" list="dl">
 <div class="g2">
 <div><label class="lb">المرحلة</label><select id="f-stage"><option>الأولى</option><option>الثانية</option><option>الثالثة</option><option>الرابعة</option><option>الخامسة</option></select></div>
 <div><label class="lb">الدراسة</label><select id="f-shift"><option>صباحي</option><option>مسائي</option></select></div>
 </div>
 <label class="lb">اسم الكروب</label><input id="f-group" placeholder="مثال: A">
-<div class="bar2"><button class="bt" id="enter">دخول</button><button class="bt o" id="admb" hidden>لوحة الإدارة</button></div>
+<div class="bar2"><button class="bt" id="enter">دخول</button><button class="bt o" id="setback" hidden>رجوع</button><button class="bt o" id="admb" hidden>لوحة الإدارة</button></div>
 </div>
 </section>
 
 <section id="adm" hidden>
 <header><h1>الإدارة</h1><button class="sm" id="admback">رجوع</button></header>
 <div class="box" id="pbox" hidden><h2>طلبات المدرّسين</h2><div id="pl"></div></div>
+<div class="box" id="rbox" hidden><h2>طلبات تغيير الكروب</h2><div id="rl"></div></div>
+<div class="box" id="ge" hidden><h2 id="get"></h2>
+<label class="lb">القسم</label><input id="g-dept" list="dl">
+<div class="g2"><div><label class="lb">المرحلة</label><select id="g-stage"><option>الأولى</option><option>الثانية</option><option>الثالثة</option><option>الرابعة</option><option>الخامسة</option></select></div><div><label class="lb">الدراسة</label><select id="g-shift"><option>صباحي</option><option>مسائي</option></select></div></div>
+<label class="lb">اسم الكروب</label><input id="g-group">
+<div class="bar2"><button class="bt" id="gsv">حفظ</button><button class="bt o" id="gcn">إلغاء</button></div></div>
 <div class="box"><h2>المستخدمون</h2><div id="ul"></div></div>
-<div class="box"><h2>إضافة حساب</h2>
+<div class="box"><h2>ترقية المرحلة</h2><div class="hint" style="margin-bottom:6px">تنقل كل طلاب الكروب إلى المرحلة التالية دفعة واحدة. أسئلتهم وإجاباتهم القديمة تبقى بكروبها القديم.</div><div id="pm"></div></div>
+<div class="box" id="abox1"><h2>إضافة حساب</h2>
 <div class="g2"><div><label class="lb">الاسم الكامل</label><input id="n-name"></div><div><label class="lb">اسم المستخدم</label><input id="n-user" dir="ltr" autocapitalize="none"></div></div>
 <div class="g2"><div><label class="lb">كلمة المرور</label><input id="n-pass" type="password"></div><div><label class="lb">الدور</label><select id="n-role"><option value="teacher">مدرّس</option><option value="student">طالب</option><option value="admin">مسؤول</option></select></div></div>
 <div class="bar2"><button class="bt" id="addu">إضافة</button></div></div>
-<div class="box"><h2>الكروبات</h2><div id="gl"></div></div>
+<div class="box" id="abox2"><h2>الكروبات</h2><div id="gl"></div></div>
 </section>
 
 <section id="main" hidden>
@@ -141,6 +152,7 @@ summary{cursor:pointer;color:var(--mu);font-size:13px}
 <div id="vr" hidden></div>
 </section>
 </div>
+<datalist id="dl"></datalist>
 <div id="toast"></div>
 
 <script>
@@ -232,9 +244,10 @@ async function toggle(id,btn){
 
 /* ---------- الحسابات ---------- */
 const RL={admin:'مسؤول',teacher:'مدرّس',student:'طالب'};
+const STG=['الأولى','الثانية','الثالثة','الرابعة','الخامسة'];
 const scr=id=>['auth','setup','main','adm'].forEach(x=>$('#'+x).hidden=x!==id);
 const sha=async s=>{try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return hash(s)}};
-let U={},ME=null,amode='login';
+let U={},ME=null,amode='login',editU=null,PG=[];
 try{U=JSON.parse(localStorage.getItem('sada5u'))||{}}catch(e){}
 try{ME=JSON.parse(localStorage.getItem('sada5me'))}catch(e){}
 const saveU=()=>{try{localStorage.setItem('sada5u',JSON.stringify(U))}catch(e){}};
@@ -243,14 +256,21 @@ async function loadU(){if(!sync())return;const d=await UR('');if(d){U=d;saveU()}
 const putU=a=>{U[a.u]=a;saveU();if(sync())UR(a.u,'PUT',a)};
 const delU=u=>{delete U[u];saveU();if(sync())UR(u,'DELETE')};
 const applyMe=()=>{cfg.name=ME.n;cfg.uid=ME.u;cfg.role=ME.r==='student'?'student':'teacher'};
+const gtxt=o=>o?[o.dept,'المرحلة '+o.stage,o.shift,o.group&&'كروب '+o.group].filter(Boolean).join(' · '):'—';
+const G={};try{Object.assign(G,JSON.parse(localStorage.getItem('sada5g'))||{})}catch(e){}
+const saveG=()=>{try{localStorage.setItem('sada5g',JSON.stringify(G))}catch(e){}};
+function regG(){const k=key(),o={dept:cfg.dept,stage:cfg.stage,shift:cfg.shift,group:cfg.group};G[k]=o;saveG();if(sync())fetch(`${cfg.db}/groups/${k}.json`,{method:'PUT',body:JSON.stringify(o)}).catch(()=>{})}
+function fillDL(){const S=new Set([DEPT]);Object.values(G).forEach(o=>o.dept&&S.add(o.dept));Object.values(U).forEach(a=>{if(a.g&&a.g.dept)S.add(a.g.dept)});$('#dl').innerHTML=[...S].map(x=>`<option value="${esc(x)}">`).join('')}
 async function showAuth(){
  clearInterval(timer);scr('auth');await loadU();
- amode=Object.keys(U).length?'login':'first';authUI();
+ amode=Object.keys(U).length?'login':'first';fillDL();authUI();
 }
+function roleUI(){const reg=amode==='reg',t=$('#a-role').value==='teacher';$('#arh').hidden=!(reg&&t);$('#ag').hidden=!(reg&&!t)}
 function authUI(){
  const l=amode==='login',f=amode==='first';
  $('#at').textContent=f?'إنشاء حساب المسؤول':l?'تسجيل الدخول':'إنشاء حساب';
- $('#ar').hidden=amode!=='reg';if(amode!=='reg')$('#arh').hidden=true;else $('#arh').hidden=$('#a-role').value!=='teacher';
+ $('#ar').hidden=amode!=='reg';roleUI();
+ if(!$('#r-dept').value)$('#r-dept').value=DEPT;
  $('#an').hidden=l;$('#ab').textContent=l?'دخول':'إنشاء الحساب';
  $('#al').hidden=f;$('#al').textContent=l?'إنشاء حساب جديد':'لدي حساب';
 }
@@ -267,31 +287,41 @@ $('#ab').onclick=async()=>{
   return login(a)}
  if(!n)return toast('اكتب اسمك الكامل');
  if(U[u])return toast('اسم المستخدم مستخدم مسبقاً');
- const a={u,n,p:await sha(pw+':'+u),r:amode==='first'?'admin':$('#a-role').value};
+ const role=amode==='first'?'admin':$('#a-role').value;
+ let g=null;
+ if(role==='student'){g={dept:$('#r-dept').value.trim(),stage:$('#r-stage').value,shift:$('#r-shift').value,group:$('#r-group').value.trim()};if(!g.dept)return toast('اكتب اسم القسم')}
+ const a={u,n,p:await sha(pw+':'+u),r:role};if(g)a.g=g;
  if(a.r==='teacher'){a.st='pending';putU(a);amode='login';authUI();$('#a-pass').value='';return toast('تم إرسال طلبك، يمكنك الدخول بعد موافقة المسؤول')}
  putU(a);login(a);
 };
-function login(a){ME={u:a.u,n:a.n,r:a.r};try{localStorage.setItem('sada5me',JSON.stringify(ME))}catch(e){}$('#a-pass').value='';applyMe();showSetup()}
+function login(a){ME={u:a.u,n:a.n,r:a.r};try{localStorage.setItem('sada5me',JSON.stringify(ME))}catch(e){}$('#a-pass').value='';applyMe();enterApp()}
 function logout(){clearInterval(timer);ME=null;try{localStorage.removeItem('sada5me')}catch(e){}$('#a-pass').value='';showAuth()}
 $('#outb').onclick=logout;$('#outb2').onclick=logout;
+async function enterApp(){
+ await loadU();const a=U[ME.u];if(!a||a.st){logout();return}
+ ME={u:a.u,n:a.n,r:a.r};applyMe();
+ if(ME.r==='student'&&a.g){Object.assign(cfg,a.g);joinGroup()}else showSetup();
+}
 
 /* ---------- الكروب ---------- */
 async function showSetup(){
  clearInterval(timer);scr('setup');
  await loadU();const a=U[ME.u];if(!a||a.st){logout();return}
- const pn=Object.values(U).filter(x=>x.st==='pending').length;
- ME={u:a.u,n:a.n,r:a.r};applyMe();
- $('#who').textContent=ME.n+' · '+RL[ME.r];$('#admb').hidden=ME.r!=='admin';$('#admb').textContent='لوحة الإدارة'+(pn?' ('+pn+' طلب)':'');
- $('#f-dept').value=cfg.dept;$('#f-stage').value=cfg.stage;$('#f-shift').value=cfg.shift;$('#f-group').value=cfg.group;
+ ME={u:a.u,n:a.n,r:a.r};applyMe();fillDL();
+ const st=ME.r==='student',hasG=st&&!!a.g;
+ const pn=Object.values(U).filter(x=>x.rq||(ME.r==='admin'&&x.st==='pending')).length;
+ $('#who').textContent=ME.n+' · '+RL[ME.r];
+ $('#admb').hidden=st;$('#admb').textContent=(ME.r==='admin'?'لوحة الإدارة':'إدارة الطلاب')+(pn?' ('+pn+' طلب)':'');
+ $('#sth').textContent=hasG?'طلب تغيير الكروب':'اختيار الكروب';
+ $('#enter').textContent=hasG?'إرسال الطلب':st?'حفظ ودخول':'دخول';
+ $('#setback').hidden=!hasG;
+ $('#sthint').hidden=!hasG;if(hasG)$('#sthint').textContent='كروبك الحالي: '+gtxt(a.g)+'. سيصل طلبك إلى المسؤول للموافقة عليه.';
+ const g=st&&a.g?a.g:cfg;
+ $('#f-dept').value=g.dept||DEPT;$('#f-stage').value=g.stage||'الثانية';$('#f-shift').value=g.shift||'صباحي';$('#f-group').value=g.group||'';
 }
 $('#cfgb').onclick=showSetup;
-const G={};try{Object.assign(G,JSON.parse(localStorage.getItem('sada5g'))||{})}catch(e){}
-const saveG=()=>{try{localStorage.setItem('sada5g',JSON.stringify(G))}catch(e){}};
-function regG(){const k=key(),o={dept:cfg.dept,stage:cfg.stage,shift:cfg.shift,group:cfg.group};G[k]=o;saveG();if(sync())fetch(`${cfg.db}/groups/${k}.json`,{method:'PUT',body:JSON.stringify(o)}).catch(()=>{})}
-$('#enter').onclick=async()=>{
- const n={dept:$('#f-dept').value.trim(),stage:$('#f-stage').value,shift:$('#f-shift').value,group:$('#f-group').value.trim()};
- if(!n.dept)return toast('اكتب اسم القسم');
- Object.assign(cfg,n);
+$('#setback').onclick=enterApp;
+async function joinGroup(){
  let l=null;try{l=JSON.parse(localStorage.getItem(lkey()))}catch(e){}
  D=l||{tt:{days:{}},qs:{},pin:''};
  const fresh=!l;
@@ -302,23 +332,49 @@ $('#enter').onclick=async()=>{
  if(sync()&&!Object.keys(D.qs).length&&D.tt.days['السبت']&&D.tt.days['السبت'].length)R('tt','PUT',D.tt);
  scr('main');tab='q';render();
  clearInterval(timer);timer=setInterval(pull,6000);
+}
+$('#enter').onclick=async()=>{
+ const n={dept:$('#f-dept').value.trim(),stage:$('#f-stage').value,shift:$('#f-shift').value,group:$('#f-group').value.trim()};
+ if(!n.dept)return toast('اكتب اسم القسم');
+ if(ME.r==='student'){
+  const a=U[ME.u];
+  if(!a.g){a.g=n;putU(a);Object.assign(cfg,n);return joinGroup()}
+  a.rq={...n,d:Date.now()};putU(a);toast('تم إرسال الطلب إلى المسؤول');
+  Object.assign(cfg,a.g);return joinGroup();
+ }
+ Object.assign(cfg,n);joinGroup();
 };
 
 /* ---------- الإدارة ---------- */
 async function showAdm(){
  scr('adm');await loadU();
  if(sync()){const d=await fetch(`${cfg.db}/groups.json`).then(r=>r.json()).catch(()=>null);if(d){Object.keys(G).forEach(k=>delete G[k]);Object.assign(G,d)}}
- renderAdm();
+ $('#ge').hidden=true;renderAdm();
 }
 function renderAdm(){
- const pd=Object.values(U).filter(a=>a.st);
- $('#pbox').hidden=!pd.length;
+ const A=ME.r==='admin',all=Object.values(U);fillDL();
+ const pd=all.filter(a=>a.st);
+ $('#pbox').hidden=!A||!pd.length;
  $('#pl').innerHTML=pd.map(a=>`<div class="tl"><span dir="auto"><b>${esc(a.n)}</b> <span class="hint" dir="ltr">${esc(a.u)}</span> · ${a.st==='rejected'?'مرفوض':'بانتظار الموافقة'}</span><span style="white-space:nowrap"><button class="bt" style="padding:3px 14px" data-ok="${a.u}">قبول</button> ${a.st==='rejected'?`<button class="sm d" data-du="${a.u}">حذف</button>`:`<button class="sm d" data-no="${a.u}">رفض</button>`}</span></div>`).join('');
- $('#ul').innerHTML=`<table><tr><th>الاسم</th><th>المستخدم</th><th>الدور</th><th></th></tr>${Object.values(U).filter(a=>!a.st).map(a=>`<tr><td>${esc(a.n)}</td><td dir="ltr">${esc(a.u)}</td><td><select data-ur="${a.u}" ${a.u===ME.u?'disabled':''}>${Object.keys(RL).map(r=>`<option value="${r}" ${a.r===r?'selected':''}>${RL[r]}</option>`).join('')}</select></td><td style="white-space:nowrap"><button class="sm" data-rp="${a.u}">كلمة مرور جديدة</button>${a.u===ME.u?'':` <button class="sm d" data-du="${a.u}">حذف</button>`}</td></tr>`).join('')}</table>`;
+ $('#abox1').hidden=!A;$('#abox2').hidden=!A;
+ const rq=all.filter(a=>a.rq);
+ $('#rbox').hidden=!rq.length;
+ $('#rl').innerHTML=rq.map(a=>`<div class="tl"><span dir="auto"><b>${esc(a.n)}</b><div class="hint">${esc(gtxt(a.g))} ← ${esc(gtxt(a.rq))}</div></span><span style="white-space:nowrap"><button class="bt" style="padding:3px 14px" data-qa="${a.u}">قبول</button> <button class="sm d" data-qn="${a.u}">رفض</button></span></div>`).join('');
+ const m={};all.filter(a=>a.r==='student'&&a.g).forEach(a=>{const k=[a.g.dept,a.g.stage,a.g.shift,a.g.group||''].join('|');(m[k]=m[k]||{g:a.g,n:0}).n++});
+ PG=Object.values(m);
+ $('#pm').innerHTML=PG.length?PG.map((o,i)=>{const x=STG.indexOf(o.g.stage);return `<div class="tl"><span dir="auto">${esc(gtxt(o.g))} <span class="hint">· ${o.n} طالب</span></span>${x>=0&&x<STG.length-1?`<button class="sm" data-up="${i}">ترقية إلى ${STG[x+1]}</button>`:'<span class="hint">آخر مرحلة</span>'}</div>`}).join(''):'<div class="hint">لا يوجد طلاب بكروبات بعد.</div>';
+ const us=all.filter(a=>!a.st&&(A||a.r==='student'));
+ $('#ul').innerHTML=`<table><tr><th>الاسم</th><th>المستخدم</th><th>الكروب</th>${A?'<th>الدور</th>':''}<th></th></tr>${us.map(a=>`<tr><td>${esc(a.n)}</td><td dir="ltr">${esc(a.u)}</td><td dir="auto">${a.r==='student'?esc(gtxt(a.g)):'—'}</td>${A?`<td><select data-ur="${a.u}" ${a.u===ME.u?'disabled':''}>${Object.keys(RL).map(r=>`<option value="${r}" ${a.r===r?'selected':''}>${RL[r]}</option>`).join('')}</select></td>`:''}<td style="white-space:nowrap">${a.r==='student'?`<button class="sm" data-gc="${a.u}">تغيير الكروب</button> `:''}${A?`<button class="sm" data-rp="${a.u}">كلمة مرور جديدة</button>${a.u===ME.u?'':` <button class="sm d" data-du="${a.u}">حذف</button>`}`:''}</td></tr>`).join('')}</table>`;
  const g=Object.entries(G);
  $('#gl').innerHTML=g.length?g.map(([k,o])=>`<div class="tl"><span dir="auto">${esc(o.dept)} · ${esc(o.stage)} · ${esc(o.shift)}${o.group?' · كروب '+esc(o.group):''}</span><button class="sm d" data-dg="${k}">حذف البيانات</button></div>`).join(''):'<div class="hint">لا توجد كروبات بعد.</div>';
 }
 $('#admb').onclick=showAdm;$('#admback').onclick=showSetup;
+$('#gcn').onclick=()=>{$('#ge').hidden=true};
+$('#gsv').onclick=()=>{
+ const g={dept:$('#g-dept').value.trim(),stage:$('#g-stage').value,shift:$('#g-shift').value,group:$('#g-group').value.trim()};
+ if(!g.dept)return toast('اكتب اسم القسم');
+ const a=U[editU];a.g=g;delete a.rq;putU(a);$('#ge').hidden=true;renderAdm();toast('تم تغيير الكروب');
+};
 $('#addu').onclick=async()=>{
  const u=$('#n-user').value.trim().toLowerCase(),n=$('#n-name').value.trim(),pw=$('#n-pass').value,r=$('#n-role').value;
  if(!n||!/^[a-z0-9_]{3,20}$/.test(u)||pw.length<4)return toast('تحقق من الاسم، واسم المستخدم (إنكليزي 3 أحرف فأكثر)، وكلمة المرور (4 فأكثر)');
@@ -328,7 +384,8 @@ $('#addu').onclick=async()=>{
 
 /* ---------- العرض ---------- */
 function render(){
- $('#meta').textContent=[cfg.dept,'المرحلة '+cfg.stage,cfg.shift,cfg.group&&'كروب '+cfg.group].filter(Boolean).join(' · ')+' — '+cfg.name+(ME.r==='admin'?' (مسؤول)':teacher()?' (مدرّس)':'');
+ $('#meta').textContent=[cfg.dept,'المرحلة '+cfg.stage,cfg.shift,cfg.group&&'كروب '+cfg.group].filter(Boolean).join(' · ')+' — '+cfg.name+(ME.r==='admin'?' (مسؤول)':teacher()?' (مدرّس)':'')+(ME.r==='student'&&U[ME.u]&&U[ME.u].rq?' · طلب تغيير الكروب قيد المراجعة':'');
+ $('#cfgb').textContent=ME.r==='student'?'طلب تغيير الكروب':'تبديل الكروب';
  $('#nav').innerHTML=[['q','الأسئلة'],['t','الجدول'],['r',teacher()?'النتائج':'درجاتي']].map(([k,t])=>`<button class="${k===tab?'a':''}" data-t="${k}">${t}</button>`).join('');
  $('#vq').hidden=tab!=='q';$('#vt').hidden=tab!=='t';$('#vr').hidden=tab!=='r';
  const S=subs();
@@ -425,6 +482,10 @@ document.addEventListener('click',async e=>{
  const g=a=>e.target.closest('['+a+']')?.getAttribute(a);let v;
  if(v=g('data-t')){tab=v;render();return}
  if(e.target.closest('#edt')){edit=!edit;render();return}
+ if(v=g('data-qa')){const a=U[v];a.g=a.rq;delete a.g.d;delete a.rq;putU(a);renderAdm();toast('تم قبول طلب التغيير');return}
+ if(v=g('data-qn')){delete U[v].rq;putU(U[v]);renderAdm();return}
+ if(v=g('data-gc')){editU=v;const a=U[v],g=a.g||{};$('#get').textContent='تغيير كروب: '+a.n;$('#g-dept').value=g.dept||DEPT;$('#g-stage').value=g.stage||'الثانية';$('#g-shift').value=g.shift||'صباحي';$('#g-group').value=g.group||'';$('#ge').hidden=false;$('#ge').scrollIntoView({behavior:'smooth'});return}
+ if(v=g('data-up')){const o=PG[+v],i=STG.indexOf(o.g.stage);if(i<0||i>=STG.length-1)return;if(!confirm('ترقية كل طلاب هذا الكروب إلى المرحلة '+STG[i+1]+'؟'))return;Object.values(U).forEach(a=>{if(a.r==='student'&&a.g&&a.g.dept===o.g.dept&&a.g.stage===o.g.stage&&a.g.shift===o.g.shift&&(a.g.group||'')===(o.g.group||'')){a.g.stage=STG[i+1];putU(a)}});renderAdm();toast('تمت الترقية');return}
  if(v=g('data-ok')){delete U[v].st;putU(U[v]);renderAdm();toast('تم قبول المدرّس');return}
  if(v=g('data-no')){if(!confirm('رفض طلب هذا المدرّس؟'))return;U[v].st='rejected';putU(U[v]);renderAdm();return}
  if(v=g('data-rp')){const pw=prompt('كلمة المرور الجديدة (4 أحرف على الأقل)');if(pw&&pw.length>=4){U[v].p=await sha(pw+':'+v);putU(U[v]);toast('تم تغيير كلمة المرور')}return}
@@ -477,7 +538,7 @@ function exportCSV(){
 }
 setInterval(()=>{let ex=false;document.querySelectorAll('[data-cd]').forEach(el=>{const r=el.dataset.cd-Date.now();if(r<=0){ex=true;el.textContent='0:00'}else el.textContent=fmt(r/1000)});if(ex&&!stopFn&&!document.activeElement.matches('input,textarea,select'))render()},1000);
 setInterval(()=>{if(!$('#main').hidden&&tab==='q')renderToday()},30000);
-(async()=>{await loadU();if(ME&&U[ME.u]){applyMe();showSetup()}else showAuth()})();
+(async()=>{await loadU();if(ME&&U[ME.u]){applyMe();enterApp()}else showAuth()})();
 </script>
 </body>
 </html>
