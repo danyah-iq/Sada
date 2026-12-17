@@ -67,6 +67,7 @@ th{color:var(--mu);font-weight:500;font-size:13px}
 .tl{padding:6px 0;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--bd)}.tl.p{opacity:.5}
 .steps{color:var(--mu);font-size:13px;padding-inline-start:20px;margin:8px 0}
 @media print{header button,.tabs,.noprint,#vq,#vt{display:none!important}body{background:#fff;color:#000}.box{border-color:#999}}
+#ul{overflow-x:auto}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
 #toast.s{opacity:1}
 details{margin-top:14px}
@@ -76,28 +77,41 @@ summary{cursor:pointer;color:var(--mu);font-size:13px}
 <body>
 <div class="w">
 
-<section id="setup" hidden>
+<section id="auth" hidden>
 <header><h1>صدى</h1></header>
+<div class="box"><h2 id="at"></h2>
+<div id="an"><label class="lb">الاسم الكامل</label><input id="a-name" maxlength="30"></div>
+<label class="lb">اسم المستخدم</label><input id="a-user" dir="ltr" autocapitalize="none" autocomplete="username">
+<label class="lb">كلمة المرور</label><input id="a-pass" type="password" autocomplete="current-password">
+<div class="bar2"><button class="bt" id="ab"></button><button class="sm" id="al" type="button"></button></div></div>
+</section>
+
+<section id="setup" hidden>
+<header><h1>صدى</h1><div><span class="hint" id="who"></span> <button class="sm" id="outb2">خروج</button></div></header>
 <div class="box">
-<h2>بيانات المجموعة</h2>
+<h2>اختيار الكروب</h2>
 <label class="lb">القسم</label><input id="f-dept">
 <div class="g2">
 <div><label class="lb">المرحلة</label><select id="f-stage"><option>الأولى</option><option>الثانية</option><option>الثالثة</option><option>الرابعة</option><option>الخامسة</option></select></div>
 <div><label class="lb">الدراسة</label><select id="f-shift"><option>صباحي</option><option>مسائي</option></select></div>
 </div>
 <label class="lb">اسم الكروب</label><input id="f-group" placeholder="مثال: A">
-<label class="lb">اسمك</label><input id="f-name" maxlength="30">
-<div class="g2">
-<div><label class="lb">أنا</label><select id="f-role"><option value="student">طالب</option><option value="teacher">مدرّس</option></select></div>
-<div id="pinw" hidden><label class="lb">رمز المدرّس</label><input id="f-pin" type="password"></div>
-</div>
-
-<div class="bar2"><button class="bt" id="enter">دخول</button></div>
+<div class="bar2"><button class="bt" id="enter">دخول</button><button class="bt o" id="admb" hidden>لوحة الإدارة</button></div>
 </div>
 </section>
 
+<section id="adm" hidden>
+<header><h1>الإدارة</h1><button class="sm" id="admback">رجوع</button></header>
+<div class="box"><h2>المستخدمون</h2><div id="ul"></div></div>
+<div class="box"><h2>إضافة حساب</h2>
+<div class="g2"><div><label class="lb">الاسم الكامل</label><input id="n-name"></div><div><label class="lb">اسم المستخدم</label><input id="n-user" dir="ltr" autocapitalize="none"></div></div>
+<div class="g2"><div><label class="lb">كلمة المرور</label><input id="n-pass" type="password"></div><div><label class="lb">الدور</label><select id="n-role"><option value="teacher">مدرّس</option><option value="student">طالب</option><option value="admin">مسؤول</option></select></div></div>
+<div class="bar2"><button class="bt" id="addu">إضافة</button></div></div>
+<div class="box"><h2>الكروبات</h2><div id="gl"></div></div>
+</section>
+
 <section id="main" hidden>
-<header><div><h1>صدى</h1><div class="hint"><span id="meta"></span> · <span id="sst"></span></div></div><button class="sm" id="cfgb">الإعدادات</button></header>
+<header><div><h1>صدى</h1><div class="hint"><span id="meta"></span> · <span id="sst"></span></div></div><div><button class="sm" id="cfgb">تبديل الكروب</button> <button class="sm" id="outb">خروج</button></div></header>
 <nav class="tabs" id="nav"></nav>
 
 <div id="vq">
@@ -141,6 +155,7 @@ const lv=(sum,n)=>{const a=sum/n;return a>=90?0:a>=80?1:a>=70?2:a>=60?3:a>=50?4:
 /* ---------- البيانات ---------- */
 let cfg=null;try{cfg=JSON.parse(localStorage.getItem('sada4cfg'))}catch(e){}
 if(!cfg)cfg={dept:DEPT,stage:'الثانية',shift:'صباحي',group:'',name:'',role:'student',pin:'',db:'',uid:uid(),in:0};
+cfg.db=DB;
 let D={tt:{days:{}},qs:{},pin:''},tab='q',edit=false,urls={},au={},ans={},draft=null,stopFn=null,dirty=false,timer=null;
 const key=()=>hash([cfg.dept,cfg.stage,cfg.shift,cfg.group].map(x=>x.trim()).join('|'));
 const teacher=()=>cfg.role==='teacher';
@@ -162,7 +177,7 @@ async function pull(){
  const d=await R('');online=d!==undefined;sst();if(d===undefined)return;
  if(d===null){if(Object.keys(D.qs).length||D.pin)R('','PUT',D);return}
  const before=JSON.stringify(D);
- D.tt=d.tt||D.tt;D.qs=d.qs||{};D.pin=d.pin||'';norm();
+ D.tt=d.tt||D.tt;D.qs=d.qs||{};D.pin=d.pin||'';D.scode=d.scode||'';norm();
  if(JSON.stringify(D)!==before){saveL();dirty=true}
  if(dirty&&!stopFn&&!document.activeElement.matches('input,textarea,select')){dirty=false;render()}
 }
@@ -205,18 +220,61 @@ async function toggle(id,btn){
  if(a.paused){a.play();btn.innerHTML=I.pause}else{a.pause();btn.innerHTML=I.play}
 }
 
-/* ---------- الدخول والإعدادات ---------- */
-function showSetup(){
- $('#main').hidden=true;$('#setup').hidden=false;
- $('#f-dept').value=cfg.dept;$('#f-stage').value=cfg.stage;$('#f-shift').value=cfg.shift;$('#f-group').value=cfg.group;$('#f-name').value=cfg.name;$('#f-role').value=cfg.role;$('#f-pin').value=cfg.pin;
- $('#pinw').hidden=cfg.role!=='teacher';
+/* ---------- الحسابات ---------- */
+const RL={admin:'مسؤول',teacher:'مدرّس',student:'طالب'};
+const scr=id=>['auth','setup','main','adm'].forEach(x=>$('#'+x).hidden=x!==id);
+const sha=async s=>{try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return hash(s)}};
+let U={},ME=null,amode='login';
+try{U=JSON.parse(localStorage.getItem('sada5u'))||{}}catch(e){}
+try{ME=JSON.parse(localStorage.getItem('sada5me'))}catch(e){}
+const saveU=()=>{try{localStorage.setItem('sada5u',JSON.stringify(U))}catch(e){}};
+const UR=(p,m,b)=>fetch(`${cfg.db}/users${p?'/'+p:''}.json`,{method:m||'GET',body:b===undefined?undefined:JSON.stringify(b)}).then(r=>r.ok?r.json():undefined).catch(()=>undefined);
+async function loadU(){if(!sync())return;const d=await UR('');if(d){U=d;saveU()}else if(d===null&&Object.keys(U).length)UR('','PUT',U)}
+const putU=a=>{U[a.u]=a;saveU();if(sync())UR(a.u,'PUT',a)};
+const delU=u=>{delete U[u];saveU();if(sync())UR(u,'DELETE')};
+const applyMe=()=>{cfg.name=ME.n;cfg.uid=ME.u;cfg.role=ME.r==='student'?'student':'teacher'};
+async function showAuth(){
+ clearInterval(timer);scr('auth');await loadU();
+ amode=Object.keys(U).length?'login':'first';authUI();
 }
-$('#f-role').onchange=e=>$('#pinw').hidden=e.target.value!=='teacher';
-$('#cfgb').onclick=()=>{clearInterval(timer);showSetup()};
+function authUI(){
+ const l=amode==='login',f=amode==='first';
+ $('#at').textContent=f?'إنشاء حساب المسؤول':l?'تسجيل الدخول':'إنشاء حساب طالب';
+ $('#an').hidden=l;$('#ab').textContent=l?'دخول':'إنشاء الحساب';
+ $('#al').hidden=f;$('#al').textContent=l?'إنشاء حساب طالب':'لدي حساب';
+}
+$('#al').onclick=()=>{amode=amode==='login'?'reg':'login';authUI()};
+$('#ab').onclick=async()=>{
+ const u=$('#a-user').value.trim().toLowerCase(),pw=$('#a-pass').value,n=$('#a-name').value.trim();
+ if(!/^[a-z0-9_]{3,20}$/.test(u))return toast('اسم المستخدم: من 3 إلى 20 حرفاً إنكليزياً أو أرقاماً أو _');
+ if(pw.length<4)return toast('كلمة المرور 4 أحرف على الأقل');
+ await loadU();
+ if(amode==='login'){
+  const a=U[u];if(!a||a.p!==await sha(pw+':'+u))return toast('اسم المستخدم أو كلمة المرور غير صحيحة');
+  return login(a)}
+ if(!n)return toast('اكتب اسمك الكامل');
+ if(U[u])return toast('اسم المستخدم مستخدم مسبقاً');
+ const a={u,n,p:await sha(pw+':'+u),r:amode==='first'?'admin':'student'};putU(a);login(a);
+};
+function login(a){ME={u:a.u,n:a.n,r:a.r};try{localStorage.setItem('sada5me',JSON.stringify(ME))}catch(e){}$('#a-pass').value='';applyMe();showSetup()}
+function logout(){clearInterval(timer);ME=null;try{localStorage.removeItem('sada5me')}catch(e){}$('#a-pass').value='';showAuth()}
+$('#outb').onclick=logout;$('#outb2').onclick=logout;
+
+/* ---------- الكروب ---------- */
+async function showSetup(){
+ clearInterval(timer);scr('setup');
+ await loadU();const a=U[ME.u];if(!a){logout();return}
+ ME={u:a.u,n:a.n,r:a.r};applyMe();
+ $('#who').textContent=ME.n+' · '+RL[ME.r];$('#admb').hidden=ME.r!=='admin';
+ $('#f-dept').value=cfg.dept;$('#f-stage').value=cfg.stage;$('#f-shift').value=cfg.shift;$('#f-group').value=cfg.group;
+}
+$('#cfgb').onclick=showSetup;
+const G={};try{Object.assign(G,JSON.parse(localStorage.getItem('sada5g'))||{})}catch(e){}
+const saveG=()=>{try{localStorage.setItem('sada5g',JSON.stringify(G))}catch(e){}};
+function regG(){const k=key(),o={dept:cfg.dept,stage:cfg.stage,shift:cfg.shift,group:cfg.group};G[k]=o;saveG();if(sync())fetch(`${cfg.db}/groups/${k}.json`,{method:'PUT',body:JSON.stringify(o)}).catch(()=>{})}
 $('#enter').onclick=async()=>{
- const n={dept:$('#f-dept').value.trim(),stage:$('#f-stage').value,shift:$('#f-shift').value,group:$('#f-group').value.trim(),name:$('#f-name').value.trim(),role:$('#f-role').value,pin:$('#f-pin').value,db:DB};
- if(!n.dept||!n.name)return toast('اكتب القسم واسمك');
- if(n.role==='teacher'&&!n.pin)return toast('أدخل رمز المدرّس');
+ const n={dept:$('#f-dept').value.trim(),stage:$('#f-stage').value,shift:$('#f-shift').value,group:$('#f-group').value.trim()};
+ if(!n.dept)return toast('اكتب اسم القسم');
  Object.assign(cfg,n);
  let l=null;try{l=JSON.parse(localStorage.getItem(lkey()))}catch(e){}
  D=l||{tt:{days:{}},qs:{},pin:''};
@@ -224,20 +282,34 @@ $('#enter').onclick=async()=>{
  norm();
  if(fresh&&cfg.dept===DEPT&&cfg.stage==='الثانية'){D.tt=sample()}
  await pull();
- if(cfg.role==='teacher'){
-  if(!D.pin){D.pin=hash(cfg.pin);wr('pin',D.pin)}
-  else if(D.pin!==hash(cfg.pin)){cfg.role='student';toast('رمز المدرّس غير صحيح، تم الدخول كطالب')}
- }
- saveL();
+ saveL();regG();
  if(sync()&&!Object.keys(D.qs).length&&D.tt.days['السبت']&&D.tt.days['السبت'].length)R('tt','PUT',D.tt);
- $('#setup').hidden=true;$('#main').hidden=false;
- tab='q';render();
+ scr('main');tab='q';render();
  clearInterval(timer);timer=setInterval(pull,6000);
+};
+
+/* ---------- الإدارة ---------- */
+async function showAdm(){
+ scr('adm');await loadU();
+ if(sync()){const d=await fetch(`${cfg.db}/groups.json`).then(r=>r.json()).catch(()=>null);if(d){Object.keys(G).forEach(k=>delete G[k]);Object.assign(G,d)}}
+ renderAdm();
+}
+function renderAdm(){
+ $('#ul').innerHTML=`<table><tr><th>الاسم</th><th>المستخدم</th><th>الدور</th><th></th></tr>${Object.values(U).map(a=>`<tr><td>${esc(a.n)}</td><td dir="ltr">${esc(a.u)}</td><td><select data-ur="${a.u}" ${a.u===ME.u?'disabled':''}>${Object.keys(RL).map(r=>`<option value="${r}" ${a.r===r?'selected':''}>${RL[r]}</option>`).join('')}</select></td><td style="white-space:nowrap"><button class="sm" data-rp="${a.u}">كلمة مرور جديدة</button>${a.u===ME.u?'':` <button class="sm d" data-du="${a.u}">حذف</button>`}</td></tr>`).join('')}</table>`;
+ const g=Object.entries(G);
+ $('#gl').innerHTML=g.length?g.map(([k,o])=>`<div class="tl"><span dir="auto">${esc(o.dept)} · ${esc(o.stage)} · ${esc(o.shift)}${o.group?' · كروب '+esc(o.group):''}</span><button class="sm d" data-dg="${k}">حذف البيانات</button></div>`).join(''):'<div class="hint">لا توجد كروبات بعد.</div>';
+}
+$('#admb').onclick=showAdm;$('#admback').onclick=showSetup;
+$('#addu').onclick=async()=>{
+ const u=$('#n-user').value.trim().toLowerCase(),n=$('#n-name').value.trim(),pw=$('#n-pass').value,r=$('#n-role').value;
+ if(!n||!/^[a-z0-9_]{3,20}$/.test(u)||pw.length<4)return toast('تحقق من الاسم، واسم المستخدم (إنكليزي 3 أحرف فأكثر)، وكلمة المرور (4 فأكثر)');
+ if(U[u])return toast('اسم المستخدم مستخدم مسبقاً');
+ putU({u,n,p:await sha(pw+':'+u),r});['#n-name','#n-user','#n-pass'].forEach(x=>$(x).value='');renderAdm();toast('تمت الإضافة');
 };
 
 /* ---------- العرض ---------- */
 function render(){
- $('#meta').textContent=[cfg.dept,'المرحلة '+cfg.stage,cfg.shift,cfg.group&&'كروب '+cfg.group].filter(Boolean).join(' · ')+' — '+cfg.name+(teacher()?' (مدرّس)':'');
+ $('#meta').textContent=[cfg.dept,'المرحلة '+cfg.stage,cfg.shift,cfg.group&&'كروب '+cfg.group].filter(Boolean).join(' · ')+' — '+cfg.name+(ME.r==='admin'?' (مسؤول)':teacher()?' (مدرّس)':'');
  $('#nav').innerHTML=[['q','الأسئلة'],['t','الجدول'],['r',teacher()?'النتائج':'درجاتي']].map(([k,t])=>`<button class="${k===tab?'a':''}" data-t="${k}">${t}</button>`).join('');
  $('#vq').hidden=tab!=='q';$('#vt').hidden=tab!=='t';$('#vr').hidden=tab!=='r';
  const S=subs();
@@ -323,6 +395,8 @@ $('#pub').onclick=async()=>{
 };
 $('#fsub').onchange=render;
 document.addEventListener('change',e=>{
+ const ur=e.target.dataset&&e.target.dataset.ur;
+ if(ur){U[ur].r=e.target.value;putU(U[ur]);toast('تم تغيير الدور');return}
  const c=e.target.dataset&&e.target.dataset.cm;
  if(c){const[q,a]=c.split(':'),o=D.qs[q].a[a],v=e.target.value.trim();if(v)o.c=v;else delete o.c;wr(`qs/${q}/a/${a}/c`,v||null);return}
  const k=e.target.dataset&&e.target.dataset.e;if(!k)return;
@@ -332,6 +406,9 @@ document.addEventListener('click',async e=>{
  const g=a=>e.target.closest('['+a+']')?.getAttribute(a);let v;
  if(v=g('data-t')){tab=v;render();return}
  if(e.target.closest('#edt')){edit=!edit;render();return}
+ if(v=g('data-rp')){const pw=prompt('كلمة المرور الجديدة (4 أحرف على الأقل)');if(pw&&pw.length>=4){U[v].p=await sha(pw+':'+v);putU(U[v]);toast('تم تغيير كلمة المرور')}return}
+ if(v=g('data-du')){if(!confirm('حذف الحساب؟'))return;delU(v);renderAdm();return}
+ if(v=g('data-dg')){if(!confirm('حذف كل بيانات هذا الكروب؟'))return;try{localStorage.removeItem('sada4d:'+v)}catch(e){}delete G[v];saveG();if(sync())['g/'+v,'aud/'+v,'groups/'+v].forEach(x=>fetch(`${cfg.db}/${x}.json`,{method:'DELETE'}).catch(()=>{}));renderAdm();return}
  if(e.target.closest('#xp')){exportCSV();return}
  if(e.target.closest('#pr')){window.print();return}
  if(v=g('data-end')){const o=D.qs[v];o.dl=Date.now();wr(`qs/${v}/dl`,o.dl);render();return}
@@ -379,7 +456,7 @@ function exportCSV(){
 }
 setInterval(()=>{let ex=false;document.querySelectorAll('[data-cd]').forEach(el=>{const r=el.dataset.cd-Date.now();if(r<=0){ex=true;el.textContent='0:00'}else el.textContent=fmt(r/1000)});if(ex&&!stopFn&&!document.activeElement.matches('input,textarea,select'))render()},1000);
 setInterval(()=>{if(!$('#main').hidden&&tab==='q')renderToday()},30000);
-showSetup();
+(async()=>{await loadU();if(ME&&U[ME.u]){applyMe();showSetup()}else showAuth()})();
 </script>
 </body>
 </html>
