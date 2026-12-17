@@ -68,6 +68,8 @@ th{color:var(--mu);font-weight:500;font-size:13px}
 .steps{color:var(--mu);font-size:13px;padding-inline-start:20px;margin:8px 0}
 @media print{header button,.tabs,.noprint,#vq,#vt{display:none!important}body{background:#fff;color:#000}.box{border-color:#999}}
 #ul{overflow-x:auto}
+header button{white-space:nowrap}
+header>div:last-child{display:flex;gap:6px;flex-shrink:0;align-items:center}
 select{min-height:46px;font-size:16px;padding:10px 14px}
 input{min-height:46px;font-size:16px}
 .ed input,.ed select{min-height:0;font-size:14px}
@@ -119,7 +121,7 @@ summary{cursor:pointer;color:var(--mu);font-size:13px}
 </section>
 
 <section id="main" hidden>
-<header><div><h1>صدى</h1><div class="hint"><span id="meta"></span> · <span id="sst"></span></div></div><div><button class="sm" id="cfgb">تبديل الكروب</button> <button class="sm" id="outb">خروج</button></div></header>
+<header><div><h1>صدى</h1><div class="hint"><span id="meta"></span></div></div><div><button class="sm" id="cfgb">تبديل الكروب</button> <button class="sm" id="outb">خروج</button></div></header>
 <nav class="tabs" id="nav"></nav>
 
 <div id="vq">
