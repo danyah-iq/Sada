@@ -91,11 +91,7 @@ summary{cursor:pointer;color:var(--mu);font-size:13px}
 <div><label class="lb">أنا</label><select id="f-role"><option value="student">طالب</option><option value="teacher">مدرّس</option></select></div>
 <div id="pinw" hidden><label class="lb">رمز المدرّس</label><input id="f-pin" type="password"></div>
 </div>
-<details><summary>ربط قاعدة بيانات (اختياري)</summary>
-<label class="lb">رابط Firebase Realtime Database</label><input id="f-db" dir="ltr" placeholder="https://xxxx-default-rtdb.firebaseio.com">
-<div class="hint" style="margin-top:6px">بدونه تبقى البيانات على هذا الجهاز فقط. مع الرابط يشترك كل أفراد الكروب بنفس الأسئلة والإجابات.</div>
-<ol class="steps"><li>افتح console.firebase.google.com وأنشئ مشروعاً جديداً.</li><li>من القائمة اختر Build ثم Realtime Database ثم Create Database.</li><li>اختر Start in test mode ثم Enable.</li><li>انسخ الرابط الظاهر أعلى الصفحة (ينتهي بـ firebaseio.com) والصقه هنا.</li></ol>
-<button class="sm" id="dbt" type="button">اختبار الاتصال</button></details>
+
 <div class="bar2"><button class="bt" id="enter">دخول</button></div>
 </div>
 </section>
@@ -132,6 +128,7 @@ send:'<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'};
 const LV=['ممتاز','جيد جداً','جيد','متوسط','مقبول','ضعيف'],SC=[95,85,75,65,55,40],CL=['#1f7a4d','#3f8f3a','#7a8f1f','#a8841a','#b5651d','#b3261e'];
 const DAYS=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'];
 const DEPT='هندسة تقنيات الذكاء الاصطناعي';
+const DB='';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -211,13 +208,13 @@ async function toggle(id,btn){
 /* ---------- الدخول والإعدادات ---------- */
 function showSetup(){
  $('#main').hidden=true;$('#setup').hidden=false;
- $('#f-dept').value=cfg.dept;$('#f-stage').value=cfg.stage;$('#f-shift').value=cfg.shift;$('#f-group').value=cfg.group;$('#f-name').value=cfg.name;$('#f-role').value=cfg.role;$('#f-pin').value=cfg.pin;$('#f-db').value=cfg.db;
+ $('#f-dept').value=cfg.dept;$('#f-stage').value=cfg.stage;$('#f-shift').value=cfg.shift;$('#f-group').value=cfg.group;$('#f-name').value=cfg.name;$('#f-role').value=cfg.role;$('#f-pin').value=cfg.pin;
  $('#pinw').hidden=cfg.role!=='teacher';
 }
 $('#f-role').onchange=e=>$('#pinw').hidden=e.target.value!=='teacher';
 $('#cfgb').onclick=()=>{clearInterval(timer);showSetup()};
 $('#enter').onclick=async()=>{
- const n={dept:$('#f-dept').value.trim(),stage:$('#f-stage').value,shift:$('#f-shift').value,group:$('#f-group').value.trim(),name:$('#f-name').value.trim(),role:$('#f-role').value,pin:$('#f-pin').value,db:$('#f-db').value.trim().replace(/\/+$/,'')};
+ const n={dept:$('#f-dept').value.trim(),stage:$('#f-stage').value,shift:$('#f-shift').value,group:$('#f-group').value.trim(),name:$('#f-name').value.trim(),role:$('#f-role').value,pin:$('#f-pin').value,db:DB};
  if(!n.dept||!n.name)return toast('اكتب القسم واسمك');
  if(n.role==='teacher'&&!n.pin)return toast('أدخل رمز المدرّس');
  Object.assign(cfg,n);
@@ -380,7 +377,6 @@ function exportCSV(){
  const csv='\ufeff'+T.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='نتائج-'+(cfg.group||'sada')+'.csv';a.click();
 }
-$('#dbt').onclick=async()=>{const u=$('#f-db').value.trim().replace(/\/+$/,'');if(!u)return toast('الصق الرابط أولاً');try{const r=await fetch(u+'/.json?shallow=true');toast(r.ok?'الاتصال ناجح':'فشل الاتصال، راجع الرابط وقواعد القراءة والكتابة')}catch(e){toast('فشل الاتصال، راجع الرابط')}};
 setInterval(()=>{let ex=false;document.querySelectorAll('[data-cd]').forEach(el=>{const r=el.dataset.cd-Date.now();if(r<=0){ex=true;el.textContent='0:00'}else el.textContent=fmt(r/1000)});if(ex&&!stopFn&&!document.activeElement.matches('input,textarea,select'))render()},1000);
 setInterval(()=>{if(!$('#main').hidden&&tab==='q')renderToday()},30000);
 showSetup();
