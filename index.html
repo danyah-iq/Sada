@@ -84,8 +84,10 @@ summary{cursor:pointer;color:var(--mu);font-size:13px}
 <section id="auth" hidden>
 <header><h1>صدى</h1></header>
 <div class="box"><h2 id="at"></h2>
+<div id="ar"><label class="lb">التسجيل كـ</label><select id="a-role" onchange="document.getElementById('arh').hidden=this.value!=='teacher'"><option value="student">طالب</option><option value="teacher">مدرّس (يحتاج موافقة المسؤول)</option></select></div>
+<div class="hint" id="arh" hidden style="margin-top:6px">سيصل طلبك إلى المسؤول، وتدخل بعد الموافقة عليه.</div>
 <div id="an"><label class="lb">الاسم الكامل</label><input id="a-name" maxlength="30"></div>
-<div id="ar"><label class="lb">نوع الحساب</label><select id="a-role"><option value="student">طالب</option><option value="teacher">مدرّس (يحتاج موافقة المسؤول)</option></select></div>
+
 <label class="lb">اسم المستخدم</label><input id="a-user" dir="ltr" autocapitalize="none" autocomplete="username">
 <label class="lb">كلمة المرور</label><input id="a-pass" type="password" autocomplete="current-password">
 <div class="bar2"><button class="bt" id="ab"></button><button class="sm" id="al" type="button"></button></div></div>
@@ -107,7 +109,7 @@ summary{cursor:pointer;color:var(--mu);font-size:13px}
 
 <section id="adm" hidden>
 <header><h1>الإدارة</h1><button class="sm" id="admback">رجوع</button></header>
-<div class="box" id="pbox" hidden><h2>طلبات بانتظار الموافقة</h2><div id="pl"></div></div>
+<div class="box" id="pbox" hidden><h2>طلبات المدرّسين</h2><div id="pl"></div></div>
 <div class="box"><h2>المستخدمون</h2><div id="ul"></div></div>
 <div class="box"><h2>إضافة حساب</h2>
 <div class="g2"><div><label class="lb">الاسم الكامل</label><input id="n-name"></div><div><label class="lb">اسم المستخدم</label><input id="n-user" dir="ltr" autocapitalize="none"></div></div>
@@ -246,7 +248,7 @@ async function showAuth(){
 function authUI(){
  const l=amode==='login',f=amode==='first';
  $('#at').textContent=f?'إنشاء حساب المسؤول':l?'تسجيل الدخول':'إنشاء حساب';
- $('#ar').hidden=amode!=='reg';
+ $('#ar').hidden=amode!=='reg';if(amode!=='reg')$('#arh').hidden=true;else $('#arh').hidden=$('#a-role').value!=='teacher';
  $('#an').hidden=l;$('#ab').textContent=l?'دخول':'إنشاء الحساب';
  $('#al').hidden=f;$('#al').textContent=l?'إنشاء حساب جديد':'لدي حساب';
 }
@@ -259,6 +261,7 @@ $('#ab').onclick=async()=>{
  if(amode==='login'){
   const a=U[u];if(!a||a.p!==await sha(pw+':'+u))return toast('اسم المستخدم أو كلمة المرور غير صحيحة');
   if(a.st==='pending')return toast('حسابك بانتظار موافقة المسؤول');
+  if(a.st==='rejected')return toast('تم رفض طلب حسابك، تواصل مع المسؤول');
   return login(a)}
  if(!n)return toast('اكتب اسمك الكامل');
  if(U[u])return toast('اسم المستخدم مستخدم مسبقاً');
@@ -273,7 +276,7 @@ $('#outb').onclick=logout;$('#outb2').onclick=logout;
 /* ---------- الكروب ---------- */
 async function showSetup(){
  clearInterval(timer);scr('setup');
- await loadU();const a=U[ME.u];if(!a||a.st==='pending'){logout();return}
+ await loadU();const a=U[ME.u];if(!a||a.st){logout();return}
  const pn=Object.values(U).filter(x=>x.st==='pending').length;
  ME={u:a.u,n:a.n,r:a.r};applyMe();
  $('#who').textContent=ME.n+' · '+RL[ME.r];$('#admb').hidden=ME.r!=='admin';$('#admb').textContent='لوحة الإدارة'+(pn?' ('+pn+' طلب)':'');
@@ -306,10 +309,10 @@ async function showAdm(){
  renderAdm();
 }
 function renderAdm(){
- const pd=Object.values(U).filter(a=>a.st==='pending');
+ const pd=Object.values(U).filter(a=>a.st);
  $('#pbox').hidden=!pd.length;
- $('#pl').innerHTML=pd.map(a=>`<div class="tl"><span dir="auto"><b>${esc(a.n)}</b> <span class="hint" dir="ltr">${esc(a.u)}</span> · طلب حساب مدرّس</span><span style="white-space:nowrap"><button class="bt" style="padding:3px 14px" data-ok="${a.u}">قبول</button> <button class="sm d" data-no="${a.u}">رفض</button></span></div>`).join('');
- $('#ul').innerHTML=`<table><tr><th>الاسم</th><th>المستخدم</th><th>الدور</th><th></th></tr>${Object.values(U).filter(a=>a.st!=='pending').map(a=>`<tr><td>${esc(a.n)}</td><td dir="ltr">${esc(a.u)}</td><td><select data-ur="${a.u}" ${a.u===ME.u?'disabled':''}>${Object.keys(RL).map(r=>`<option value="${r}" ${a.r===r?'selected':''}>${RL[r]}</option>`).join('')}</select></td><td style="white-space:nowrap"><button class="sm" data-rp="${a.u}">كلمة مرور جديدة</button>${a.u===ME.u?'':` <button class="sm d" data-du="${a.u}">حذف</button>`}</td></tr>`).join('')}</table>`;
+ $('#pl').innerHTML=pd.map(a=>`<div class="tl"><span dir="auto"><b>${esc(a.n)}</b> <span class="hint" dir="ltr">${esc(a.u)}</span> · ${a.st==='rejected'?'مرفوض':'بانتظار الموافقة'}</span><span style="white-space:nowrap"><button class="bt" style="padding:3px 14px" data-ok="${a.u}">قبول</button> ${a.st==='rejected'?`<button class="sm d" data-du="${a.u}">حذف</button>`:`<button class="sm d" data-no="${a.u}">رفض</button>`}</span></div>`).join('');
+ $('#ul').innerHTML=`<table><tr><th>الاسم</th><th>المستخدم</th><th>الدور</th><th></th></tr>${Object.values(U).filter(a=>!a.st).map(a=>`<tr><td>${esc(a.n)}</td><td dir="ltr">${esc(a.u)}</td><td><select data-ur="${a.u}" ${a.u===ME.u?'disabled':''}>${Object.keys(RL).map(r=>`<option value="${r}" ${a.r===r?'selected':''}>${RL[r]}</option>`).join('')}</select></td><td style="white-space:nowrap"><button class="sm" data-rp="${a.u}">كلمة مرور جديدة</button>${a.u===ME.u?'':` <button class="sm d" data-du="${a.u}">حذف</button>`}</td></tr>`).join('')}</table>`;
  const g=Object.entries(G);
  $('#gl').innerHTML=g.length?g.map(([k,o])=>`<div class="tl"><span dir="auto">${esc(o.dept)} · ${esc(o.stage)} · ${esc(o.shift)}${o.group?' · كروب '+esc(o.group):''}</span><button class="sm d" data-dg="${k}">حذف البيانات</button></div>`).join(''):'<div class="hint">لا توجد كروبات بعد.</div>';
 }
@@ -421,7 +424,7 @@ document.addEventListener('click',async e=>{
  if(v=g('data-t')){tab=v;render();return}
  if(e.target.closest('#edt')){edit=!edit;render();return}
  if(v=g('data-ok')){delete U[v].st;putU(U[v]);renderAdm();toast('تم قبول المدرّس');return}
- if(v=g('data-no')){if(!confirm('رفض الطلب وحذف الحساب؟'))return;delU(v);renderAdm();return}
+ if(v=g('data-no')){if(!confirm('رفض طلب هذا المدرّس؟'))return;U[v].st='rejected';putU(U[v]);renderAdm();return}
  if(v=g('data-rp')){const pw=prompt('كلمة المرور الجديدة (4 أحرف على الأقل)');if(pw&&pw.length>=4){U[v].p=await sha(pw+':'+v);putU(U[v]);toast('تم تغيير كلمة المرور')}return}
  if(v=g('data-du')){if(!confirm('حذف الحساب؟'))return;delU(v);renderAdm();return}
  if(v=g('data-dg')){if(!confirm('حذف كل بيانات هذا الكروب؟'))return;try{localStorage.removeItem('sada4d:'+v)}catch(e){}delete G[v];saveG();if(sync())['g/'+v,'aud/'+v,'groups/'+v].forEach(x=>fetch(`${cfg.db}/${x}.json`,{method:'DELETE'}).catch(()=>{}));renderAdm();return}
